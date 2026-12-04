@@ -4,10 +4,6 @@ compatibility_date = "2024-08-20"
 workers_dev = false
 preview_urls = false
 
-routes = [
-  { pattern = "share.dalma.pl", custom_domain = true },
-]
-
 [assets]
 directory = "../app-client/dist"
 not_found_handling = "single-page-application"
