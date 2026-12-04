@@ -1,0 +1,26 @@
+name = "dalma-enclosed"
+main = "../app-server/dist-cloudflare/_worker.js"
+compatibility_date = "2024-08-20"
+workers_dev = false
+preview_urls = false
+
+routes = [
+  { pattern = "share.dalma.pl", custom_domain = true },
+]
+
+[assets]
+directory = "../app-client/dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[kv_namespaces]]
+binding = "notes"
+id = "bec1163ba28c41cca9350a77e3839363"
+
+[vars]
+NODE_ENV = "production"
+PUBLIC_IS_AUTHENTICATION_REQUIRED = "false"
+PUBLIC_IS_SETTING_NO_EXPIRATION_ALLOWED = "false"
+PUBLIC_DEFAULT_DELETE_NOTE_AFTER_READING = "true"
+PUBLIC_DEFAULT_NOTE_TTL_SECONDS = "86400"
+NOTES_MAX_ENCRYPTED_PAYLOAD_LENGTH = "20971520"

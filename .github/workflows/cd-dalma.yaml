@@ -1,0 +1,49 @@
+name: CD - Dalma
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-dalma
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy share.dalma.pl
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js, pnpm, and dependencies
+        uses: pnpm/setup@fbda4c85fc2e1e08721cd8763afea8f48d60f024 # v3.0.0
+        with:
+          cache: true
+          require-lockfile: true
+
+      - name: Build the server
+        run: pnpm -F @enclosed/app-server build:cloudflare
+
+      - name: Build the client
+        run: pnpm -F @enclosed/app-client build
+        env:
+          VITE_IS_AUTHENTICATION_REQUIRED: 'false'
+          VITE_IS_SETTING_NO_EXPIRATION_ALLOWED: 'false'
+          VITE_DEFAULT_DELETE_NOTE_AFTER_READING: 'true'
+          VITE_DEFAULT_NOTE_TTL_SECONDS: '86400'
+
+      - name: Deploy to Cloudflare Workers
+        working-directory: packages/deploy-cloudflare
+        run: pnpm dlx wrangler@4.171.0 deploy --config wrangler.dalma.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.DALMA_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.DALMA_CLOUDFLARE_ACCOUNT_ID }}
